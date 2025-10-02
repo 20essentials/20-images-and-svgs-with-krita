@@ -1,0 +1,216 @@
+<canvas class='am-canvas'></canvas>
+
+<div class='hud'>
+  FPS: <span id='framerate'>0</span><br />
+  Particles: <span id='particles'>0</span>
+</div>
+
+<style is:global>
+  .hud {
+    display: none;
+  }
+
+  .am-canvas {
+    background: #000;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+
+  const canvas = document.querySelector('.am-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+
+  let vw = (canvas.width = window.innerWidth);
+  let vh = (canvas.height = window.innerHeight);
+
+  let xPos = vw / 2;
+  let yPos = vh / 2;
+  let prevX = xPos;
+  let prevY = yPos;
+  let emitX = 0;
+  let emitY = 0;
+
+  const total = 2000;
+  const spawnWave = 3;
+  const spawnFreq = 0.0013;
+  const colorStep = 0.15;
+  const fade = 'rgba(0,0,0,0.4)';
+
+  let hue = 0;
+  let lastTime = 0;
+  let spawnTimer = 0;
+
+  interface LinkedNode<T> {
+    prev: T | null;
+    next: T | null;
+  }
+
+  class LinkedList<T extends LinkedNode<T>> {
+    first: T | null = null;
+    last: T | null = null;
+    size = 0;
+
+    add(item: T): T {
+      if (!this.first) {
+        this.first = this.last = item;
+        item.prev = item.next = null;
+      } else {
+        this.last!.next = item;
+        item.prev = this.last;
+        item.next = null;
+        this.last = item;
+      }
+      this.size++;
+      return item;
+    }
+
+    remove(item: T): T {
+      if (item.prev) item.prev.next = item.next;
+      if (item.next) item.next.prev = item.prev;
+      if (this.first === item) this.first = item.next;
+      if (this.last === item) this.last = item.prev;
+      item.prev = item.next = null;
+      this.size--;
+      return item;
+    }
+  }
+
+  function random(min: number, max?: number) {
+    if (max === undefined) {
+      max = min;
+      min = 0;
+    }
+    return Math.random() * (max - min) + min;
+  }
+
+  class Particle implements LinkedNode<Particle> {
+    prev: Particle | null = null;
+    next: Particle | null = null;
+    x = 0;
+    y = 0;
+    spawnX = 0;
+    spawnY = 0;
+    vx = 0;
+    vy = 0;
+    _vx = 0;
+    _vy = 0;
+    alpha = 1;
+    brightness = 80;
+    gravity = 0.05;
+    hue = 0;
+    size = 2;
+    time = 1;
+    elapsed = 0;
+
+    constructor() {
+      this.alpha = random(0.8, 1);
+      this.brightness = random(70, 80);
+      this.gravity = random(0.03, 0.07);
+      this.time = random(0.7, 1.1);
+      this.vx = this._vx = random(-1.75, 1.75);
+      this.vy = this._vy = random(-1.5, 1.5);
+    }
+
+    spawn(x: number, y: number, hue: number) {
+      this.spawnX = x + this.vx;
+      this.spawnY = y + this.vy;
+      this.hue = hue;
+      this.elapsed = 0;
+      this.vx = this._vx;
+      this.vy = this._vy;
+    }
+
+    update(dt: number) {
+      this.vy += this.gravity;
+      this.spawnX += this.vx;
+      this.spawnY += this.vy;
+      this.elapsed += dt;
+      this.alpha = Math.max(0, 1 - this.elapsed / this.time);
+      if (this.alpha <= 0) return false;
+      this.x = this.spawnX;
+      this.y = this.spawnY;
+      return true;
+    }
+  }
+
+  const particles = new LinkedList<Particle>();
+  const pool = new LinkedList<Particle>();
+
+  function update() {
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 0, vw, vh);
+    const current = gsap.ticker.time;
+    const delta = current - lastTime;
+    spawnTimer -= delta;
+
+    while (spawnTimer <= 0) {
+      spawnTimer += spawnFreq;
+      hue += colorStep;
+      const norm = 1 + spawnTimer / delta;
+      emitX = prevX + (xPos - prevX) * norm;
+      emitY = prevY + (yPos - prevY) * norm;
+      for (let i = 0; i < spawnWave; i++) {
+        if (!pool.size) continue;
+        const color = Math.floor(random(hue, hue + 30) % 360);
+        const p = pool.remove(pool.first!);
+        particles.add(p);
+        p.spawn(emitX, emitY, color);
+      }
+    }
+
+    let p = particles.first;
+    while (p) {
+      const next = p.next;
+      if (!p.update(delta)) {
+        pool.add(particles.remove(p));
+      } else {
+        ctx.fillStyle = `hsla(${p.hue},100%,${p.brightness}%,${p.alpha})`;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      p = next;
+    }
+
+    lastTime = current;
+    prevX = xPos;
+    prevY = yPos;
+  }
+
+  function mouseAction(e: MouseEvent) {
+    xPos = e.clientX;
+    yPos = e.clientY;
+  }
+
+  function touchAction(e: TouchEvent) {
+    e.preventDefault();
+    xPos = e.targetTouches[0].clientX;
+    yPos = e.targetTouches[0].clientY;
+  }
+
+  function resizeAction() {
+    vw = canvas.width = window.innerWidth;
+    vh = canvas.height = window.innerHeight;
+  }
+
+  function enterAction(e: MouseEvent) {
+    prevX = e.clientX;
+    prevY = e.clientY;
+  }
+
+  function init() {
+    for (let i = 0; i < total; i++) pool.add(new Particle());
+    lastTime = gsap.ticker.time;
+
+    document.addEventListener('mouseenter', enterAction);
+    window.addEventListener('resize', resizeAction);
+    window.addEventListener('mousemove', mouseAction);
+    window.addEventListener('touchmove', touchAction, { passive: false });
+    gsap.ticker.add(update);
+  }
+
+  init();
+</script>

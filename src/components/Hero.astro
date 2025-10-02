@@ -1,0 +1,127 @@
+---
+import { baseUrl } from '@/utils/functions';
+const logo = baseUrl('/assets/krita.png');
+---
+
+<section class='am-hero'>
+  <img src={logo} alt='Logo' class='am-krita-logo' />
+  <div class='container'>
+    <h1 class='headline' aria-hidden='true'>20 Images and SVGs with Krita</h1>
+  </div>
+  <button class='anim'>animate me</button>
+</section>
+
+<script>
+  import { gsap } from 'gsap';
+  import SplitText from 'gsap/SplitText';
+  const button = document.querySelector<HTMLButtonElement>(
+    '.anim'
+  ) as HTMLButtonElement;
+
+  gsap.registerPlugin(SplitText);
+
+  document.fonts.ready.then(() => {
+    const text = document.querySelector<HTMLElement>('.headline') as HTMLElement;
+
+    gsap.set(text, { opacity: 1 });
+
+    let mySplitText = new SplitText(text, {
+      type: 'chars, words',
+      charsClass: 'char'
+    });
+
+    const chars: HTMLElement[] = mySplitText.chars as HTMLElement[];
+
+    button.addEventListener('click', () => {
+      if (!(text as any).isSplit) {
+        mySplitText.split({
+          type: 'chars, words',
+          charsClass: 'char'
+        });
+      }
+
+      gsap.from(chars, {
+        duration: 3,
+        opacity: 0,
+        scale: 0,
+        y: 80,
+        rotationX: 180,
+        transformOrigin: '0% 50% -50',
+        ease: 'back',
+        stagger: 0.05,
+        onComplete: () => {
+          mySplitText.revert();
+          text.removeAttribute('aria-hidden');
+        }
+      });
+    });
+  });
+
+  let timer = setTimeout(() => {
+    button.click();
+    clearTimeout(timer)
+  }, 2000)
+</script>
+
+<style is:global>
+  .am-krita-logo {
+    position: absolute;
+    left: 50%;
+    bottom: 4vmax;
+    width: 7vmax;
+    transform: translateX(-50%);
+  }
+
+  .am-hero {
+    height: 100vh;
+    position: relative;
+    pointer-events: none;
+
+    * {
+      color: #ef3bff !important;
+    }
+  }
+
+  .am-hero {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .am-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-family: 'Mori';
+  }
+
+  .headline {
+    text-align: center;
+    color: rgb(14, 16, 15);
+    font-size: 5vmax;
+    will-change: transform;
+    font-kerning: none;
+    text-rendering: optimizeSpeed;
+    transform: translateZ(0);
+    opacity: 0;
+  }
+
+  .headline * {
+    will-change: transform;
+  }
+
+  .char {
+    outline: 0.1vmax dotted #ddd5;
+  }
+
+  .anim {
+    border-color: #ddd;
+    background-color: transparent;
+    color: var(--dark);
+    margin-top: 2vmax;
+    pointer-events: auto;
+    font-size: 1.4vmax;
+  }
+</style>

@@ -1,0 +1,326 @@
+---
+import { baseUrl } from '@/utils/functions';
+
+const arrayCards = [
+  {
+    title: 'Hatred',
+    repo: 'https://github.com/20essentials/project-1068',
+    localImage: '/assets/project-1068.avif',
+    id: '001'
+  },
+  {
+    title: 'Passage',
+    repo: 'https://github.com/20essentials/project-1069',
+    localImage: '/assets/project-1069.avif',
+    id: '002'
+  },
+  {
+    title: 'Heart',
+    repo: 'https://github.com/20essentials/project-1083',
+    localImage: '/assets/project-1083.avif',
+    id: '003'
+  },
+  {
+    title: '3D Logo',
+    repo: 'https://github.com/20essentials/project-1097',
+    localImage: '/assets/project-1097.avif',
+    id: '004'
+  },
+  {
+    title: 'Semitonos',
+    repo: 'https://github.com/20essentials/project-1119',
+    localImage: '/assets/project-1119.avif',
+    id: '005'
+  },
+  {
+    title: 'Clonado en Objetos',
+    repo: 'https://github.com/20essentials/project-1120',
+    localImage: '/assets/project-1120.avif',
+    id: '006'
+  },
+  {
+    title: 'Rotate Clones',
+    repo: 'https://github.com/20essentials/project-1287',
+    localImage: '/assets/project-1287.avif',
+    id: '007'
+  },
+  {
+    title: 'Watermelon Pattern',
+    repo: 'https://github.com/20essentials/project-1132',
+    localImage: '/assets/project-1132.avif',
+    id: '008'
+  },
+  {
+    title: 'Isometric Perspective',
+    repo: 'https://github.com/20essentials/project-1133',
+    localImage: '/assets/project-1133.avif',
+    id: '009'
+  },
+  {
+    title: 'Perspective Inner',
+    repo: 'https://github.com/20essentials/project-1134',
+    localImage: '/assets/project-1134.avif',
+    id: '010'
+  },
+  {
+    title: 'Metallic Effect',
+    repo: 'https://github.com/20essentials/project-1139',
+    localImage: '/assets/project-1139.avif',
+    id: '011'
+  },
+  {
+    title: 'Qr',
+    repo: 'https://github.com/20essentials/project-1169',
+    localImage: '/assets/project-1169.avif',
+    id: '012'
+  },
+  {
+    title: 'Stroke Paradise',
+    repo: 'https://github.com/20essentials/project-1178',
+    localImage: '/assets/project-1178.avif',
+    id: '013'
+  },
+  {
+    title: 'Ramas',
+    repo: 'https://github.com/20essentials/project-1216',
+    localImage: '/assets/project-1216.avif',
+    id: '014'
+  },
+  {
+    title: 'Scaletter Effect',
+    repo: 'https://github.com/20essentials/project-1223',
+    localImage: '/assets/project-1223.avif',
+    id: '015'
+  },
+  {
+    title: 'Paradise Reflex',
+    repo: 'https://github.com/20essentials/project-1224',
+    localImage: '/assets/project-1224.avif',
+    id: '016'
+  },
+  {
+    title: 'Svgs de Ajedrez',
+    repo: 'https://github.com/20essentials/project-1269',
+    localImage: '/assets/project-1269.avif',
+    id: '017'
+  },
+  {
+    title: 'Tools',
+    repo: 'https://github.com/20essentials/project-1272',
+    localImage: '/assets/project-1272.avif',
+    id: '018'
+  },
+  {
+    title: 'InnoSpiral',
+    repo: 'https://github.com/20essentials/project-1285',
+    localImage: '/assets/project-1285.avif',
+    id: '019'
+  },
+  {
+    title: 'LoopChamp',
+    repo: 'https://github.com/20essentials/project-1286',
+    localImage: '/assets/project-1286.avif',
+    id: '020'
+  }
+];
+---
+
+<section class='am-container-cards'>
+  <div class='wrapper-cube'>
+    {
+      Array.from({ length: 5 }, (_, i) => {
+        return (
+          <div class='container-cube'>
+            <div class='image-cube'>
+              {['front-cube', 'right-cube', 'back-cube', 'left-cube'].map(
+                (nameClass, iterador) => {
+                  const { localImage, title, repo } =
+                    arrayCards[i * 4 + iterador];
+
+                  return (
+                    <div
+                      class={`${nameClass} side-of-cube`}
+                      title={title}
+                      data-anchor={repo}
+                    >
+                      <img src={baseUrl(localImage)} alt={title} />
+                    </div>
+                  );
+                }
+              )}
+            </div>
+          </div>
+        );
+      })
+    }
+
+    <div class='btns-cube'>
+      <button id='prev-face-cube'>
+        <img src={baseUrl('/assets/arrow.gif')} alt='arrow' class='arrow' />
+      </button>
+      <button id='next-face-cube'>
+        <img src={baseUrl('/assets/arrow.gif')} alt='arrow' class='arrow' />
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .side-of-cube {
+    cursor: pointer;
+  }
+
+  .am-container-cards {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    place-content: center;
+  }
+
+  .wrapper-cube {
+    height: 19.53vmax;
+    width: 19.53vmax;
+  }
+
+  .container-cube {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 52.08vmax;
+    perspective-origin: 50%;
+  }
+
+  .image-cube {
+    height: 19.53vmax;
+    width: 19.53vmax;
+    transform-style: preserve-3d;
+    position: relative;
+  }
+  .image-cube div {
+    height: 19.53vmax;
+    width: 19.53vmax;
+    position: absolute;
+
+      img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: translateZ(0);
+  }
+  }
+
+  .front-cube {
+    transform: translateZ(9.765vmax);
+  }
+  .right-cube {
+    transform: rotateY(-270deg) translateX(9.765vmax);
+    transform-origin: 100% 0;
+  }
+  .back-cube {
+    transform: translateZ(-9.765vmax) rotateY(180deg);
+  }
+  .left-cube {
+    transform: rotateY(270deg) translateX(-9.765vmax);
+    transform-origin: 0 50%;
+  }
+
+  .btns-cube {
+    display: flex;
+    position: sticky;
+    bottom: 1.5vmax;
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 1vmax;
+    width: 40%;
+    height: 2.5vmax;
+
+    button {
+      background-color: transparent;
+      color: #ffffff;
+      border: 0.1vmax solid #ffffff;
+      background: transparent;
+      border-radius: 5vmax;
+      cursor: pointer;
+      padding: 0.3vmax 0.6vmax;
+      outline: none;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      place-content: center;
+
+      &:nth-child(1) {
+        transform: scaleX(-1);
+      }
+
+      img {
+        filter: invert(1);
+        width: 2vmax;
+        pointer-events: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import ScrollTrigger from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const cubes = Array.from(document.querySelectorAll<HTMLElement>('.image-cube'));
+  const globalNext = document.getElementById('next-face-cube');
+  const globalPrev = document.getElementById('prev-face-cube');
+
+  const getPos = (cube: HTMLElement) => Number(cube.dataset.pos ?? '0');
+  const setPos = (cube: HTMLElement, value: number) => {
+    cube.dataset.pos = String(value);
+    gsap.to(cube, { rotationY: value, duration: 1 });
+  };
+
+  document.addEventListener('click', e => {
+    const target = e.target as HTMLElement;
+    if (target.matches('.side-of-cube *')) {
+      const sideOfCube = target.closest('.side-of-cube') as HTMLElement;
+      const anchor = sideOfCube.dataset.anchor;
+      if (anchor) window.open(anchor, '_blank');
+    }
+  });
+
+  cubes.forEach(cube => {
+    if (cube.dataset.pos == null) cube.dataset.pos = '0';
+    const container = (cube.closest('.container-cube') as HTMLElement) || cube;
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: container,
+        start: 'top center-=150',
+        end: '+=4000',
+        scrub: 0.5,
+        pin: container,
+        anticipatePin: 1
+      }
+    });
+    tl.to(cube, { rotationY: -90, duration: 1 })
+      .to(cube, { rotationY: -180, duration: 1 })
+      .to(cube, { rotationY: -270, duration: 1 })
+      .to(cube, { rotationY: -360, duration: 1 });
+
+    const nextBtn = container.querySelector<HTMLButtonElement>('.next-face-cube');
+    const prevBtn = container.querySelector<HTMLButtonElement>('.prev-face-cube');
+
+    nextBtn?.addEventListener('click', () => setPos(cube, getPos(cube) - 90));
+    prevBtn?.addEventListener('click', () => setPos(cube, getPos(cube) + 90));
+  });
+
+  if (globalNext || globalPrev) {
+    globalNext?.addEventListener('click', () => {
+      cubes.forEach(cube => setPos(cube, getPos(cube) - 90));
+    });
+    globalPrev?.addEventListener('click', () => {
+      cubes.forEach(cube => setPos(cube, getPos(cube) + 90));
+    });
+  }
+</script>
