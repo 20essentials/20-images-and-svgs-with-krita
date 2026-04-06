@@ -63,6 +63,7 @@ body {
   height: max-content;
   width: 100%;
   flex-direction: column;
+  background-color: #000;
   overflow-x: hidden;
 }
 
