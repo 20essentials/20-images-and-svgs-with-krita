@@ -65,6 +65,7 @@ body {
   flex-direction: column;
   background-color: #000;
   overflow-x: hidden;
+  touch-action: pan-y;
 }
 
 /***************************SCROLL***************************/
